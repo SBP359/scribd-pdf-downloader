@@ -62,6 +62,67 @@
     }
   }
 
+  function getSupportUrl() {
+    return (typeof APP_CONFIG !== "undefined" && APP_CONFIG.SUPPORT_URL)
+      ? APP_CONFIG.SUPPORT_URL
+      : "https://ko-fi.com/sbp359";
+  }
+
+  function createKofiIconSvg(size = 15) {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;display:block;">
+        <path d="M18.5 7H4.5C3.67 7 3 7.67 3 8.5V13.5C3 17.09 5.91 20 9.5 20H12.5C15.72 20 18.39 17.66 18.91 14.59C20.66 14.37 22 12.88 22 11.08C22 9.1 20.43 7.5 18.5 7.5V7Z" fill="currentColor"/>
+        <path d="M18.5 9.5H19C19.83 9.5 20.5 10.17 20.5 11C20.5 11.83 19.83 12.5 19 12.5H18.5V9.5Z" fill="var(--sd-kofi-cutout, #ffffff)"/>
+        <path d="M11 16.2L10.42 15.68C8.36 13.81 7 12.58 7 11.08C7 9.85 7.97 8.9 9.2 8.9C9.89 8.9 10.56 9.22 11 9.73C11.44 9.22 12.11 8.9 12.8 8.9C14.03 8.9 15 9.85 15 11.08C15 12.58 13.64 13.81 11.58 15.69L11 16.2Z" fill="var(--sd-kofi-cutout, #ffffff)"/>
+      </svg>
+    `;
+  }
+
+  function createSupportLinkButton({ id, height = 38, fontSize = 13, padding = "0 13px", borderRadius = 8, marginLeft = 8 }) {
+    const link = document.createElement("a");
+    link.id = id;
+    link.href = getSupportUrl();
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", "Support Scribd Downloader on Ko-fi");
+    link.title = "Free & open source — support development on Ko-fi";
+    link.style.cssText = `
+      --sd-kofi-cutout: #fff5f5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: ${height}px;
+      padding: ${padding};
+      margin-left: ${marginLeft}px;
+      border-radius: ${borderRadius}px;
+      border: 1.5px solid #ff5e5b;
+      background: #fff5f5;
+      color: #c83532;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: ${fontSize}px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      box-sizing: border-box;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    `;
+    link.innerHTML = `${createKofiIconSvg(height <= 30 ? 13 : 15)}<span>Support Scribd Downloader</span>`;
+    link.addEventListener("mouseenter", () => {
+      link.style.background = "#ff5e5b";
+      link.style.color = "#ffffff";
+      link.style.setProperty("--sd-kofi-cutout", "#ff5e5b");
+    });
+    link.addEventListener("mouseleave", () => {
+      link.style.background = "#fff5f5";
+      link.style.color = "#c83532";
+      link.style.setProperty("--sd-kofi-cutout", "#fff5f5");
+    });
+    return link;
+  }
+
   /* ============================================================
      1. On-Page Download Buttons (Scribd & SlideShare)
      ============================================================ */
@@ -113,12 +174,22 @@
       window.location.assign(embedUrl.href);
     });
 
+    const supportBtn = createSupportLinkButton({
+      id: "scribd-pdf-support-btn",
+      height: 40,
+      fontSize: 13.5,
+      padding: "0 14px",
+      borderRadius: 8,
+      marginLeft: 8
+    });
+
     const firstToolbarItem = toolbar.querySelector("div");
     if (firstToolbarItem) {
       firstToolbarItem.after(button);
     } else {
       toolbar.appendChild(button);
     }
+    button.after(supportBtn);
     return true;
   }
 
@@ -156,15 +227,14 @@
       padding: 0 12px;
       border-radius: 6px;
       border: 1.5px solid #147a49;
-      background: linear-gradient(135deg, #1a9856 0%, #147a49 100%);
+      background: #147a49;
       color: #ffffff;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       font-size: 12px;
       font-weight: 600;
       line-height: 1;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(22, 131, 74, 0.24);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
       white-space: nowrap;
     `;
     button.innerHTML = `
@@ -178,13 +248,11 @@
     `;
     button.addEventListener("mouseenter", () => {
       if (!button.disabled) {
-        button.style.transform = "translateY(-1px)";
-        button.style.boxShadow = "0 4px 12px rgba(22, 131, 74, 0.34)";
+        button.style.background = "#0f633b";
       }
     });
     button.addEventListener("mouseleave", () => {
-      button.style.transform = "none";
-      button.style.boxShadow = "0 2px 8px rgba(22, 131, 74, 0.24)";
+      button.style.background = "#147a49";
     });
     button.addEventListener("click", async () => {
       const defaultDelay = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.DEFAULT_SCROLL_DELAY_MS) || 150;
@@ -200,11 +268,25 @@
       }
     });
 
+    const supportBtn = createSupportLinkButton({
+      id: "slideshare-pdf-support-btn",
+      height: 28,
+      fontSize: 12,
+      padding: "0 10px",
+      borderRadius: 6,
+      marginLeft: 6
+    });
+
     if (tagsRow) {
       tagsRow.appendChild(button);
+      button.after(supportBtn);
     } else {
-      button.style.marginBottom = "12px";
-      metadata.prepend(button);
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:12px;";
+      supportBtn.style.marginLeft = "0";
+      row.appendChild(button);
+      row.appendChild(supportBtn);
+      metadata.prepend(row);
     }
     return true;
   }
@@ -302,36 +384,20 @@
       const urlParams = new URLSearchParams(window.location.search);
       const originalUrl = urlParams.get("original_url");
       if (originalUrl) {
-        updateOverlay("PDF is ready", "Your document is ready. Return to its Scribd page below.");
-        const btnContainer = document.getElementById("sd-btn-container");
-        if (btnContainer) {
-          btnContainer.innerHTML = "";
-          const backBtn = document.createElement("button");
-          backBtn.innerText = "Return to Scribd";
-          backBtn.style.cssText = `
-            margin-top: 18px;
-            width: 100%;
-            background: linear-gradient(135deg, #1a9856 0%, #147a49 100%);
-            border: none;
-            border-radius: 8px;
-            color: #ffffff;
-            padding: 10px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(22, 131, 74, 0.24);
-          `;
-          backBtn.onclick = () => {
+        updateOverlay("PDF ready", "Saved you time? This tool is free & ad-free — consider a coffee on Ko-fi.", 100, 100, false);
+        renderCompletionActions({
+          primaryLabel: "Return to Scribd",
+          onPrimary: () => {
             removeOverlay();
             window.location.href = decodeURIComponent(originalUrl);
-          };
-          btnContainer.appendChild(backBtn);
-        }
+          }
+        });
       } else {
-        updateOverlay("PDF is ready", "Restoring the Scribd page...");
-        setTimeout(() => {
-          removeOverlay();
-        }, 3000);
+        updateOverlay("PDF ready", "Saved you time? This tool is free & ad-free — consider a coffee on Ko-fi.", 100, 100, false);
+        renderCompletionActions({
+          primaryLabel: "Close",
+          onPrimary: () => removeOverlay()
+        });
       }
     }, 500);
   }
@@ -1020,12 +1086,11 @@
         window.scrollTo(0, initialScrollY);
         safeSendMessage({ action: "PROGRESS", status: "completed" });
 
-        updateOverlay("PDF is ready", "Restoring the SlideShare page...", 100, 100, false);
-        const btnContainer = document.getElementById("sd-btn-container");
-        if (btnContainer) btnContainer.innerHTML = "";
-        setTimeout(() => {
-          removeOverlay();
-        }, 2200);
+        updateOverlay("PDF ready", "Saved you time? This tool is free & ad-free — consider a coffee on Ko-fi.", 100, 100, false);
+        renderCompletionActions({
+          primaryLabel: "Close",
+          onPrimary: () => removeOverlay()
+        });
       }, 450);
 
     } catch (error) {
@@ -1160,51 +1225,49 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(20, 45, 29, 0.42);
-      backdrop-filter: blur(8px);
+      background: rgba(17, 24, 21, 0.48);
       z-index: 2147483647;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: #173323;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #111815;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     `;
 
     overlay.innerHTML = `
-      <div style="background: #ffffff; border: 1px solid #dce9df; border-radius: 18px; padding: 32px 28px; width: 380px; max-width: 90vw; box-shadow: 0 25px 50px -12px rgba(20, 55, 32, 0.24); display: flex; flex-direction: column; align-items: center; text-align: center;">
-        <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #1a9856 0%, #147a49 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(22, 131, 74, 0.24);">
-          <svg style="width: 22px; height: 22px; color: white;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div style="background: #ffffff; border: 1px solid #e2e6e4; border-radius: 12px; padding: 24px 22px; width: 360px; max-width: 90vw; display: flex; flex-direction: column; align-items: center; text-align: center;">
+        <div style="width: 38px; height: 38px; background: #ecf6f0; border: 1px solid #c5e3d2; border-radius: 9px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+          <svg style="width: 19px; height: 19px; color: #147a49;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
         </div>
-        <div style="font-size: 17px; font-weight: 700; margin-bottom: 6px; color: #173323;">Preparing your PDF</div>
-        <div id="sd-overlay-status" style="font-size: 13.5px; font-weight: 600; margin-bottom: 4px; color: #277849;">Getting things ready...</div>
-        <div id="sd-overlay-detail" style="font-size: 12px; color: #607969; margin-bottom: 20px; line-height: 1.4;">Connecting to the document.</div>
+        <div id="sd-overlay-status" style="font-size: 15px; font-weight: 700; margin-bottom: 5px; color: #111815;">Getting things ready...</div>
+        <div id="sd-overlay-detail" style="font-size: 12.5px; color: #64746c; margin-bottom: 16px; line-height: 1.45;">Connecting to the document.</div>
 
-        <div style="width: 100%; height: 8px; background: #e7f0e9; border: 1px solid #dce9df; border-radius: 6px; overflow: hidden; margin-bottom: 8px;">
-          <div id="sd-overlay-fill" style="width: 0%; height: 100%; background: linear-gradient(90deg, #21a65b 0%, #73c98e 100%); border-radius: 6px; transition: width 0.2s; box-shadow: 0 0 10px rgba(33, 166, 91, 0.25);"></div>
+        <div style="width: 100%; height: 6px; background: #e6ece8; border-radius: 999px; overflow: hidden; margin-bottom: 7px;">
+          <div id="sd-overlay-fill" style="width: 0%; height: 100%; background: #147a49; border-radius: 999px; transition: width 0.2s ease;"></div>
         </div>
         <div style="width: 100%; display: flex; justify-content: space-between; font-size: 11px; font-weight: 600;">
-          <span id="sd-overlay-percent" style="color: #16834a;">0%</span>
-          <span id="sd-overlay-count" style="color: #607969; font-weight: 500;">0 / 0</span>
+          <span id="sd-overlay-percent" style="color: #147a49;">0%</span>
+          <span id="sd-overlay-count" style="color: #64746c; font-weight: 500;">0 / 0</span>
         </div>
         <div id="sd-btn-container" style="width: 100%;">
           <button id="sd-btn-cancel-scan" style="
-            margin-top: 18px;
+            margin-top: 16px;
             width: 100%;
-            background: #f2f8f3;
-            border: 1px solid #dce9df;
+            background: #f8f9fa;
+            border: 1px solid #e2e6e4;
             border-radius: 8px;
-            color: #365442;
+            color: #3f4e47;
             padding: 9px 12px;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.15s ease;
-          ">Cancel preparation</button>
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+          ">Cancel</button>
         </div>
       </div>
     `;
@@ -1299,6 +1362,70 @@
       };
       btnContainer.appendChild(actionBtn);
     }
+  }
+
+  function renderCompletionActions({ primaryLabel, onPrimary }) {
+    const btnContainer = document.getElementById("sd-btn-container");
+    if (!btnContainer) return;
+    btnContainer.innerHTML = "";
+    btnContainer.style.cssText = "width:100%;display:flex;flex-direction:column;gap:8px;margin-top:16px;";
+
+    const kofiLink = document.createElement("a");
+    kofiLink.href = getSupportUrl();
+    kofiLink.target = "_blank";
+    kofiLink.rel = "noopener noreferrer";
+    kofiLink.style.cssText = `
+      --sd-kofi-cutout: #ff5e5b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #ff5e5b;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      box-sizing: border-box;
+      transition: background-color 0.15s ease;
+    `;
+    kofiLink.innerHTML = `${createKofiIconSvg(16)}<span>Support on Ko-fi</span>`;
+    kofiLink.addEventListener("mouseenter", () => {
+      kofiLink.style.background = "#e54b48";
+      kofiLink.style.setProperty("--sd-kofi-cutout", "#e54b48");
+    });
+    kofiLink.addEventListener("mouseleave", () => {
+      kofiLink.style.background = "#ff5e5b";
+      kofiLink.style.setProperty("--sd-kofi-cutout", "#ff5e5b");
+    });
+
+    const primaryBtn = document.createElement("button");
+    primaryBtn.type = "button";
+    primaryBtn.innerText = primaryLabel;
+    primaryBtn.style.cssText = `
+      width: 100%;
+      background: #f8f9fa;
+      border: 1px solid #e2e6e4;
+      border-radius: 8px;
+      color: #3f4e47;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    `;
+    primaryBtn.addEventListener("mouseenter", () => {
+      primaryBtn.style.background = "#eef1ef";
+    });
+    primaryBtn.addEventListener("mouseleave", () => {
+      primaryBtn.style.background = "#f8f9fa";
+    });
+    primaryBtn.onclick = onPrimary;
+
+    btnContainer.appendChild(kofiLink);
+    btnContainer.appendChild(primaryBtn);
   }
 
   function removeOverlay() {

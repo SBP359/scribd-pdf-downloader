@@ -9,174 +9,127 @@
 </head>
 
 <body>
-  <div class="card">
-    <!-- Header Section -->
-    <div class="header">
-      <div class="logo-container">
-        <img class="logo" src="../icons/icon48.png" alt="Scribd & SlideShare Downloader Logo">
-      </div>
-      <div class="title-container">
+  <div class="popup">
+    <!-- Header -->
+    <header class="header">
+      <img class="logo" src="../icons/icon48.png" alt="Scribd & SlideShare Downloader">
+      <div class="header-text">
         <div class="title-row">
           <h1>Scribd &amp; SlideShare</h1>
-          <span class="version-badge" id="app-version">v1.1.0</span>
+          <span class="version-tag" id="app-version">v1.1.0</span>
         </div>
-        <p class="subtitle">Free, unlimited documents &amp; slides to PDF</p>
+        <p class="subtitle">Save documents &amp; slides locally as PDF</p>
       </div>
-    </div>
+    </header>
 
-    <!-- Main Content Area -->
-    <div class="content">
-      <!-- 1. Domain Warning State (Displayed when not on scribd.com or slideshare.net) -->
-      <div class="domain-warning-box hidden" id="domain-warning-box">
-        <div class="warning-icon-wrapper">
-          <svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    <!-- Main Area -->
+    <main class="main">
+      <!-- 1. Unsupported Domain State -->
+      <section class="panel domain-warning hidden" id="domain-warning-box" aria-live="polite">
+        <div class="domain-row">
+          <span class="domain-pill" id="current-domain-badge">Unsupported site</span>
+        </div>
+        <p class="domain-msg">Open a document on Scribd or a deck on SlideShare, then click here to save it as a PDF.</p>
+        <div class="site-btn-row">
+          <button type="button" class="btn btn-primary" id="open-scribd-btn">
+            <span>Open Scribd</span>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+          <button type="button" class="btn btn-secondary" id="open-slideshare-btn">
+            <span>Open SlideShare</span>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Download Controls (Scribd or SlideShare) -->
+      <section class="download-controls" id="download-controls">
+        <!-- Status Panel -->
+        <div class="panel status-panel" aria-live="polite">
+          <div class="status-head">
+            <span class="status-dot idle" id="pulse-dot"></span>
+            <span class="status-title" id="status-text">Ready to prepare PDF</span>
+          </div>
+          <p class="status-detail" id="status-detail">Scrolls every page so it loads fully, then opens Print &rarr; Save as PDF.</p>
+
+          <!-- Progress (shown only while running) -->
+          <div class="progress-wrap hidden" id="progress-container">
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-bar-fill"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="progress-percent">0%</span>
+              <span id="progress-count">0 / 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action -->
+        <button type="button" class="btn btn-primary btn-block" id="start-btn">
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-        </div>
-        <div class="warning-text-container">
-          <span class="warning-badge" id="current-domain-badge">Unsupported website</span>
-          <h2 class="warning-title">Open Scribd or SlideShare</h2>
-          <p class="warning-desc">To prepare a PDF, open a document on Scribd or a presentation on SlideShare and try again.
-          </p>
-        </div>
-        <div class="navigate-btn-row">
-          <button class="action-btn navigate-btn" id="open-scribd-btn">
-            <span>Scribd.com</span>
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <line x1="10" y1="14" x2="21" y2="3"></line>
-            </svg>
-          </button>
-          <button class="action-btn navigate-btn navigate-btn-secondary" id="open-slideshare-btn">
-            <span>SlideShare.net</span>
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <line x1="10" y1="14" x2="21" y2="3"></line>
-            </svg>
-          </button>
-        </div>
-      </div>
+          <span class="btn-text">Prepare PDF</span>
+        </button>
 
-      <!-- 2. Download Controls (Displayed when on scribd.com or slideshare.net) -->
-      <div class="download-controls" id="download-controls">
-        <!-- Status Display -->
-        <div class="status-box">
-          <div class="status-indicator">
-            <span class="pulse-dot idle" id="pulse-dot"></span>
-            <span class="status-text" id="status-text">Ready when you are</span>
-          </div>
-          <p class="status-detail" id="status-detail">Choose a document on Scribd or a slideshow on SlideShare, then start preparing your PDF.</p>
-        </div>
-
-        <!-- Progress Container (Hidden initially) -->
-        <div class="progress-container hidden" id="progress-container">
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill" id="progress-bar-fill"></div>
-          </div>
-          <div class="progress-labels">
-            <span id="progress-percent">0%</span>
-            <span id="progress-count">0 / 0 pages</span>
-          </div>
-        </div>
-
-        <!-- Settings Section -->
-        <div class="settings-box">
-          <div class="setting-row">
+        <!-- Delay Control -->
+        <div class="panel setting-panel">
+          <div class="setting-head">
             <label for="delay-range">Page load delay</label>
-            <span class="delay-value" id="delay-value">150ms</span>
+            <span class="delay-pill" id="delay-value">150ms</span>
           </div>
           <input type="range" id="delay-range" min="50" max="500" step="50" value="150">
-          <p class="setting-desc">Increase the delay if pages or slides load slowly or appear incomplete.</p>
+          <p class="setting-hint">Increase if pages or slides appear blank in the PDF.</p>
         </div>
+      </section>
 
-        <!-- Action Button -->
-        <button class="action-btn" id="start-btn">
-          <span class="btn-text">Prepare PDF</span>
-          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="footer">
-      <div class="footer-actions">
-        <!-- 1. Project Repository -->
-        <a href="https://github.com/sbp359/scribd-pdf-downloader" target="_blank" rel="noopener noreferrer"
-          class="footer-item footer-link" id="btn-rate" title="Project Repository">
-          <div class="footer-icon-wrapper">
-            <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round">
-              <polygon
-                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-              </polygon>
-            </svg>
-          </div>
-          <span class="footer-label">Project<br>Repository</span>
-        </a>
-
-        <!-- 2. Report / Feedback -->
-        <a href="https://github.com/sbp359/scribd-pdf-downloader/issues"
-          target="_blank" rel="noopener noreferrer" class="footer-item footer-link" id="btn-feedback"
-          title="Report / Feedback">
-          <div class="footer-icon-wrapper">
-            <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-              <polyline points="22,6 12,13 2,6"></polyline>
-            </svg>
-          </div>
-          <span class="footer-label">GitHub<br>Issues</span>
-        </a>
-
-        <!-- 3. GitHub Profile -->
-        <a href="https://github.com/sbp359" target="_blank" rel="noopener noreferrer"
-          class="footer-item footer-link" id="btn-tools" title="GitHub Profile">
-          <div class="footer-icon-wrapper">
-            <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <line x1="10" y1="14" x2="21" y2="3"></line>
-            </svg>
-          </div>
-          <span class="footer-label">GitHub<br>Profile</span>
-        </a>
-
-        <!-- 4. Support Me -->
+      <!-- Support Card (Ko-fi) -->
+      <section class="support-card" id="support-card" aria-label="Support development">
+        <div class="support-copy">
+          <p class="support-title" id="support-title">Free, ad-free &amp; open source</p>
+          <p class="support-desc" id="support-desc">Built by one dev. Saved you time? A coffee keeps it updated.</p>
+        </div>
         <a href="https://ko-fi.com/sbp359" target="_blank" rel="noopener noreferrer"
-          class="footer-item footer-link" id="btn-support" title="Support Me on Ko-fi">
-          <div class="footer-icon-wrapper">
-            <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 8h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"></path>
-              <path d="M9 8V6.5A2.5 2.5 0 0 1 11.5 4h1A2.5 2.5 0 0 1 15 6.5V8"></path>
-              <path d="M8 12h8"></path>
-              <path d="M8 15h6"></path>
-            </svg>
-          </div>
-          <span class="footer-label">Support<br>Me</span>
+          class="kofi-btn external-link" id="btn-support">
+          <svg class="kofi-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18.5 7H4.5C3.67 7 3 7.67 3 8.5V13.5C3 17.09 5.91 20 9.5 20H12.5C15.72 20 18.39 17.66 18.91 14.59C20.66 14.37 22 12.88 22 11.08C22 9.1 20.43 7.5 18.5 7.5V7Z"
+              fill="currentColor"/>
+            <path d="M18.5 9.5H19C19.83 9.5 20.5 10.17 20.5 11C20.5 11.83 19.83 12.5 19 12.5H18.5V9.5Z"
+              fill="#FF5E5B"/>
+            <path d="M11 16.2L10.42 15.68C8.36 13.81 7 12.58 7 11.08C7 9.85 7.97 8.9 9.2 8.9C9.89 8.9 10.56 9.22 11 9.73C11.44 9.22 12.11 8.9 12.8 8.9C14.03 8.9 15 9.85 15 11.08C15 12.58 13.64 13.81 11.58 15.69L11 16.2Z"
+              fill="#FF5E5B"/>
+          </svg>
+          <span>Support on Ko-fi</span>
         </a>
-      </div>
+      </section>
+    </main>
 
-      <!-- Attribution Signature -->
-      <div class="footer-signature">
-        <span>Made with <span class="heart-icon">❤️</span> by <a href="https://github.com/sbp359" target="_blank"
-            rel="noopener noreferrer" class="author-name footer-link">sbp359</a></span>
-      </div>
+    <!-- Minimal Footer -->
+    <footer class="footer">
+      <a href="https://github.com/sbp359/scribd-pdf-downloader" target="_blank" rel="noopener noreferrer"
+        class="footer-link external-link" id="btn-rate">GitHub</a>
+      <span class="footer-sep" aria-hidden="true">&middot;</span>
+      <a href="https://github.com/sbp359/scribd-pdf-downloader/issues" target="_blank" rel="noopener noreferrer"
+        class="footer-link external-link" id="btn-feedback">Report a bug</a>
+      <span class="footer-sep" aria-hidden="true">&middot;</span>
+      <a href="https://github.com/sbp359" target="_blank" rel="noopener noreferrer"
+        class="footer-link external-link" id="btn-tools">by sbp359</a>
     </footer>
   </div>
+
   <script src="../constants.js"></script>
   <script src="popup.js"></script>
 </body>

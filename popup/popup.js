@@ -10,6 +10,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const progressPercent = document.getElementById("progress-percent");
   const progressCount = document.getElementById("progress-count");
 
+  // Support card elements
+  const supportCard = document.getElementById("support-card");
+  const supportTitle = document.getElementById("support-title");
+  const supportDesc = document.getElementById("support-desc");
+
   // Domain warning elements
   const domainWarningBox = document.getElementById("domain-warning-box");
   const downloadControls = document.getElementById("download-controls");
@@ -136,9 +141,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (hostname) {
           currentDomainBadge.innerText = hostname;
         } else if (url.startsWith("chrome://") || url.startsWith("edge://") || url.startsWith("about:")) {
-          currentDomainBadge.innerText = "Browser Internal Page";
+          currentDomainBadge.innerText = "Browser page";
         } else {
-          currentDomainBadge.innerText = "Unsupported Site";
+          currentDomainBadge.innerText = "Unsupported site";
         }
         return;
       }
@@ -149,30 +154,30 @@ document.addEventListener("DOMContentLoaded", () => {
       if (isScribd) {
         if (!isScribdDocument(url)) {
           startButton.disabled = true;
-          startButton.querySelector(".btn-text").innerText = "Open a document";
-          statusText.innerText = "Choose a Scribd document";
-          statusDetail.innerText = "Open a document or presentation on Scribd to prepare a PDF.";
-          pulseDot.className = "pulse-dot active";
+          startButton.querySelector(".btn-text").innerText = "Open a Scribd document";
+          statusText.innerText = "No document open";
+          statusDetail.innerText = "Navigate to a specific Scribd document page to save it as a PDF.";
+          pulseDot.className = "status-dot active";
         } else {
           startButton.disabled = false;
           startButton.querySelector(".btn-text").innerText = "Prepare PDF";
-          statusText.innerText = "Ready when you are";
-          statusDetail.innerText = "Your Scribd document is ready to be prepared as a PDF.";
-          pulseDot.className = "pulse-dot idle";
+          statusText.innerText = "Scribd document detected";
+          statusDetail.innerText = "Scrolls all pages, then opens Print → Save as PDF.";
+          pulseDot.className = "status-dot idle";
         }
       } else if (isSlideShare) {
         if (!isSlideSharePresentation(url)) {
           startButton.disabled = true;
-          startButton.querySelector(".btn-text").innerText = "Open a slideshow";
-          statusText.innerText = "Choose a SlideShare deck";
-          statusDetail.innerText = "Open a presentation or document on SlideShare to prepare a PDF.";
-          pulseDot.className = "pulse-dot active";
+          startButton.querySelector(".btn-text").innerText = "Open a SlideShare deck";
+          statusText.innerText = "No slideshow open";
+          statusDetail.innerText = "Navigate to a specific SlideShare presentation to save it as a PDF.";
+          pulseDot.className = "status-dot active";
         } else {
           startButton.disabled = false;
           startButton.querySelector(".btn-text").innerText = "Prepare PDF";
-          statusText.innerText = "Ready when you are";
-          statusDetail.innerText = "Your SlideShare presentation is ready to be prepared as a PDF.";
-          pulseDot.className = "pulse-dot idle";
+          statusText.innerText = "SlideShare deck detected";
+          statusDetail.innerText = "Loads HD slides, then opens Print → Save as PDF.";
+          pulseDot.className = "status-dot idle";
         }
       }
     });
@@ -210,8 +215,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function showRefreshRequired(siteLabel) {
     statusText.innerText = "Refresh required";
-    statusDetail.innerText = `Refresh this ${siteLabel} tab, then click Prepare PDF again.`;
-    pulseDot.className = "pulse-dot error";
+    statusDetail.innerText = `Reload this ${siteLabel} tab, then click Prepare PDF again.`;
+    pulseDot.className = "status-dot error";
 
     startButton.disabled = false;
     startButton.querySelector(".btn-text").innerText = "Prepare PDF";
@@ -245,10 +250,10 @@ document.addEventListener("DOMContentLoaded", () => {
       progressContainer.classList.remove("hidden");
       progressBarFill.style.width = "0%";
       progressPercent.innerText = "0%";
-      progressCount.innerText = "Getting started...";
+      progressCount.innerText = "Starting...";
 
-      pulseDot.className = "pulse-dot active";
-      statusText.innerText = "Starting preparation";
+      pulseDot.className = "status-dot active";
+      statusText.innerText = "Preparing PDF";
       statusDetail.innerText = isSlideShare
         ? "Connecting to the SlideShare presentation..."
         : "Connecting to the Scribd document...";
@@ -291,9 +296,9 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (message.action === "ERROR") {
         handleError(message.message);
       } else if (message.action === "CANCELLED") {
-        pulseDot.className = "pulse-dot idle";
-        statusText.innerText = "Preparation cancelled";
-        statusDetail.innerText = "You can start preparing the PDF again whenever you're ready.";
+        pulseDot.className = "status-dot idle";
+        statusText.innerText = "Cancelled";
+        statusDetail.innerText = "Click Prepare PDF whenever you want to try again.";
         progressContainer.classList.add("hidden");
         startButton.disabled = false;
         startButton.querySelector(".btn-text").innerText = "Prepare PDF";
@@ -305,54 +310,60 @@ document.addEventListener("DOMContentLoaded", () => {
     const unit = msg.unit || "Page";
 
     if (msg.status === "scrolling") {
-      pulseDot.className = "pulse-dot active";
-      statusText.innerText = unit === "Slide" ? "Scanning slides..." : "Loading document pages...";
+      pulseDot.className = "status-dot active";
+      statusText.innerText = unit === "Slide" ? "Scanning slides..." : "Loading pages...";
       statusDetail.innerText = unit === "Slide"
-        ? "Moving through the presentation to discover every slide."
-        : "Moving through the document so each page can finish loading.";
+        ? "Scrolling through the deck to find every slide."
+        : "Scrolling through the document so every page loads.";
 
       const percent = Math.round((msg.current / msg.total) * 100) || 0;
       progressBarFill.style.width = `${percent}%`;
       progressPercent.innerText = `${percent}%`;
       progressCount.innerText = `${unit} ${msg.current} / ${msg.total}`;
     } else if (msg.status === "loading_slides") {
-      pulseDot.className = "pulse-dot active";
-      statusText.innerText = "Loading high-res slides...";
-      statusDetail.innerText = "Fetching crisp slide images for PDF export.";
+      pulseDot.className = "status-dot active";
+      statusText.innerText = "Loading HD slides...";
+      statusDetail.innerText = "Fetching high-resolution slide images.";
 
       const percent = Math.round((msg.current / msg.total) * 100) || 0;
       progressBarFill.style.width = `${percent}%`;
       progressPercent.innerText = `${percent}%`;
       progressCount.innerText = `${unit} ${msg.current} / ${msg.total}`;
     } else if (msg.status === "rendering") {
-      pulseDot.className = "pulse-dot active";
-      statusText.innerText = "Preparing the layout...";
-      statusDetail.innerText = "Making sure text, diagrams, and layouts are ready to print.";
+      pulseDot.className = "status-dot active";
+      statusText.innerText = "Formatting layout...";
+      statusDetail.innerText = "Setting page dimensions for clean printing.";
 
       progressBarFill.style.width = "95%";
       progressPercent.innerText = "95%";
-      progressCount.innerText = "Setting up page layout...";
+      progressCount.innerText = "Almost ready...";
     } else if (msg.status === "printing") {
-      pulseDot.className = "pulse-dot active";
-      statusText.innerText = "Print dialog is ready";
-      statusDetail.innerText = "Choose “Save as PDF” as the destination to save your file.";
+      pulseDot.className = "status-dot active";
+      statusText.innerText = "Print dialog opened";
+      statusDetail.innerText = "Choose “Save as PDF” as the destination to save.";
 
       progressBarFill.style.width = "100%";
       progressPercent.innerText = "100%";
-      progressCount.innerText = "Print dialog opened";
+      progressCount.innerText = "Ready to save";
     } else if (msg.status === "completed") {
-      pulseDot.className = "pulse-dot success";
-      statusText.innerText = "PDF is ready";
-      statusDetail.innerText = "Page layout restored. You can start another document whenever you like.";
+      pulseDot.className = "status-dot success";
+      statusText.innerText = "PDF ready";
+      statusDetail.innerText = "Page restored. You can prepare another document anytime.";
 
       startButton.disabled = false;
       startButton.querySelector(".btn-text").innerText = "Prepare PDF";
+
+      if (supportCard && supportTitle && supportDesc) {
+        supportCard.classList.add("highlight");
+        supportTitle.innerText = "PDF saved! Find this useful?";
+        supportDesc.innerText = "If this saved you time or a subscription, consider buying me a coffee.";
+      }
     }
   }
 
   function handleError(errMessage) {
-    pulseDot.className = "pulse-dot error";
-    statusText.innerText = "Could not prepare the PDF";
+    pulseDot.className = "status-dot error";
+    statusText.innerText = "Could not prepare PDF";
     statusDetail.innerText = errMessage || "Something went wrong. Please try again.";
 
     startButton.disabled = false;
@@ -373,10 +384,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (projectLink && APP_CONFIG.PROJECT_URL) {
       projectLink.setAttribute("href", APP_CONFIG.PROJECT_URL);
     }
+
+    const issuesLink = document.getElementById("btn-feedback");
+    if (issuesLink && APP_CONFIG.ISSUES_URL) {
+      issuesLink.setAttribute("href", APP_CONFIG.ISSUES_URL);
+    }
+
+    const supportLink = document.getElementById("btn-support");
+    if (supportLink && APP_CONFIG.SUPPORT_URL) {
+      supportLink.setAttribute("href", APP_CONFIG.SUPPORT_URL);
+    }
   }
 
-  // 8. Open footer links safely in a new tab
-  document.querySelectorAll(".footer-link").forEach((link) => {
+  // 8. Open external links safely in a new tab
+  document.querySelectorAll(".external-link").forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       const url = link.getAttribute("href");
@@ -384,7 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (typeof chrome !== "undefined" && chrome.tabs && chrome.tabs.create) {
           chrome.tabs.create({ url });
         } else {
-          window.open(url, "_blank");
+          window.open(url, "_blank", "noopener,noreferrer");
         }
       }
     });

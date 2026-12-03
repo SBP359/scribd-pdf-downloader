@@ -15,8 +15,10 @@ const APP_CONFIG = {
   SLIDESHARE_IMAGE_LOAD_TIMEOUT_MS: 12000, // Per-candidate HD image timeout on SlideShare (ms)
   SLIDESHARE_LOAD_CONCURRENCY: 6,       // Concurrent HD slide image preloads on SlideShare
 
-  // 2. Project links
+  // 2. Project & support links
   PROJECT_URL: "https://github.com/sbp359/scribd-pdf-downloader",
+  ISSUES_URL: "https://github.com/sbp359/scribd-pdf-downloader/issues",
+  SUPPORT_URL: "https://ko-fi.com/sbp359"
 };
 
 // Expose the configuration to extension pages.
