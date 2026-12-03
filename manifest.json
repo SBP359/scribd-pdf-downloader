@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Scribd & SlideShare Downloader",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "description": "Prepare Scribd documents and SlideShare presentations you can access for saving as PDFs.",
   "author": "sbp359",
   "action": {
